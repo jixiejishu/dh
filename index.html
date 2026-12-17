@@ -19,6 +19,8 @@
     --accent2:#c98a4a;
     --danger:#ff9b7a;
     --shadow:0 8px 30px rgba(40,24,14,.42);
+    /* 分类标题（深色主题下沿用浅色字） */
+    --section-text:#f0dcbf;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;}
@@ -70,7 +72,7 @@
   .section-title{
     display:flex;align-items:center;gap:10px;
     font-size:17px;font-weight:800;margin-bottom:14px;
-    color:#f0dcbf;
+    color:var(--section-text);
   }
   .section-title .bar{width:5px;height:20px;border-radius:4px;background:linear-gradient(180deg,var(--accent),var(--accent2));}
 
@@ -165,24 +167,48 @@
   }
   .theme-btn:hover{transform:scale(1.08);border-color:rgba(120,150,255,.5);}
 
-  /* ===== 浅色主题 = 米白色（暖调柔和米白） ===== */
+  /* ===== 浅色主题 = 护眼豆沙米色（低饱和、低对比、长时间看不刺眼） ===== */
   body.light{
-    --bg0:#faf6ee; --bg1:#f3ebdc;
-    --card:rgba(255,255,255,.78);
-    --card-border:rgba(180,160,130,.24);
-    --text:#3d3226; --muted:#8a7a66;
-    --accent:#c9944a; --accent2:#b07d36;
-    --danger:#d9534f;
-    --shadow:0 8px 26px rgba(120,100,70,.12);
+    --bg0:#e9ece3; --bg1:#dfe4d8;
+    --card:rgba(255,255,255,.72);
+    --card-border:rgba(150,160,135,.26);
+    --text:#3a3f36; --muted:#7c8272;
+    --accent:#8fae7d; --accent2:#6f9160;
+    --danger:#c96f5f;
+    --shadow:0 6px 22px rgba(110,120,95,.12);
+    --section-text:#3a4033;
+    /* 护眼淡豆沙绿背景，去掉高亮暖黄，降低亮度差 */
     background:
-      radial-gradient(1200px 800px at 20% -10%, rgba(240,225,195,.45), transparent 60%),
-      radial-gradient(1000px 700px at 110% 10%, rgba(230,215,185,.40), transparent 60%),
+      radial-gradient(1100px 760px at 18% -8%, rgba(214,224,200,.50), transparent 60%),
+      radial-gradient(950px 680px at 108% 8%, rgba(224,230,214,.45), transparent 60%),
+      radial-gradient(1000px 700px at 50% 108%, rgba(206,214,192,.40), transparent 65%),
       linear-gradient(180deg, var(--bg0), var(--bg1));
   }
+  body.light .logo{
+    background:linear-gradient(90deg,#7d9c6b,#5f8050);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  body.light .logo .dot{box-shadow:0 0 10px rgba(143,174,125,.6);}
   body.light .card:hover,body.light .card:focus-visible{
-    box-shadow:0 14px 40px rgba(201,148,74,.20);}
-  body.light .modal{background:linear-gradient(180deg,#ffffff,#faf5ea);}
-  body.light .theme-btn{background:rgba(255,255,255,.88);}
+    border-color:rgba(111,145,96,.5);
+    box-shadow:0 12px 34px rgba(111,145,96,.20);}
+  body.light .digital .time{text-shadow:0 0 14px rgba(143,174,125,.35);}
+  body.light .digital .sec{color:var(--accent2);}
+  body.light .modal{background:linear-gradient(180deg,#ffffff,#f1f4ea);color:#3a3f36;}
+  body.light .modal p{color:#7c8272;}
+  body.light .modal input{background:rgba(240,244,234,.9);color:#3a3f36;}
+  body.light .theme-btn{background:rgba(255,255,255,.9);}
+  /* 浅色下时钟表盘改为浅底深字，避免深色表盘在浅背景里太突兀 */
+  body.light .analog svg{filter:drop-shadow(0 3px 8px rgba(110,120,95,.25));}
+  body.light .analog #face stop:first-child{stop-color:#f4f6ee;}
+  body.light .analog #face stop:last-child{stop-color:#e2e7d7;}
+  body.light .analog circle[stroke]{stroke:rgba(120,135,100,.30);}
+  body.light .analog g[stroke] line{stroke:rgba(90,105,75,.65);}
+  body.light .analog #hour{stroke:#4a5240;}
+  body.light .analog #min{stroke:#5f8050;}
+  body.light .analog #sec,
+  body.light .analog circle[fill="#ff8a6b"]{stroke:#c96f5f;}
+  body.light .analog circle[fill="#ff8a6b"]{fill:#c96f5f;}
 
   /* ===== 隐藏触发（三个齿轮：显示效果相同，仅中间齿轮连续点击 5 次进入） ===== */
   .lock-area{margin-top:50px;text-align:center;}
@@ -204,8 +230,8 @@
   }
 </style>
 </head>
-<body>
-<button class="theme-btn" id="themeBtn" title="切换浅色主题">🌙</button>
+<body class="light">
+<button class="theme-btn" id="themeBtn" title="切换深色主题">🌙</button>
 <div class="wrap">
   <header>
     <div class="logo"><span class="dot"></span>常用工具导航</div>
@@ -307,8 +333,9 @@ const DATA1 = [
 const DATA2 = [
   {name:'常用影音工具', desc:'导航1.html', url:'导航1.html', icon:'🎬'},
   {name:'常用影音导航', desc:'导航2.html', url:'导航2.html', icon:'🗺️'},
-  {name:'md5软件与接口导航', desc:'md5.jxjs888666.top', url:'md5导航.html', icon:'📱'},
+  {name:'md5软件与接口导航', desc:'md5导航.html', url:'md5导航.html', icon:'📱'},
   {name:'电脑工具导航', desc:'电脑常用资料导航.html', url:'电脑常用资料导航.html', icon:'💻'},
+  {name:'应用商店导航', desc:'应用商店.html', url:'应用商店.html', icon:'🏬'},
 ];
 const DATA3 = [
   {name:'fanqiang', desc:'github.com/bannedbook/fanqiang', url:'https://github.com/bannedbook/fanqiang', icon:'📡'},
@@ -369,15 +396,22 @@ document.getElementById('btnOk').addEventListener('click',()=>{
 PWD.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btnOk').click();});
 MODAL.addEventListener('click',e=>{if(e.target===MODAL)closeModal();});
 
-/* ===== 浅色主题切换 ===== */
+/* ===== 主题切换（默认浅色） ===== */
 const THEME_BTN=document.getElementById('themeBtn');
+function applyTheme(light){
+  document.body.classList.toggle('light', light);
+  THEME_BTN.textContent = light ? '🌙' : '🌤️';
+  THEME_BTN.title = light ? '切换深色主题' : '切换浅色主题';
+}
+// 读取记忆；无记忆时默认浅色
+let saved;
+try{ saved = localStorage.getItem('theme'); }catch(e){}
+applyTheme(saved !== 'dark');
 THEME_BTN.addEventListener('click',()=>{
-  const light=document.body.classList.toggle('light');
-  THEME_BTN.textContent=light?'🌤️':'🌙';
-  THEME_BTN.title=light?'切换深色主题':'切换浅色主题';
-  try{localStorage.setItem('theme',light?'light':'dark');}catch(e){}
+  const light = !document.body.classList.contains('light');
+  applyTheme(light);
+  try{ localStorage.setItem('theme', light ? 'light' : 'dark'); }catch(e){}
 });
-try{if(localStorage.getItem('theme')==='light'){document.body.classList.add('light');THEME_BTN.textContent='🌤️';THEME_BTN.title='切换深色主题';}}catch(e){}
 
 /* ===== 初始化 ===== */
 render('grid1',DATA1);

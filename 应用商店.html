@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<!-- 电视/机顶盒等大屏可聚焦浏览：Chromecast/Android TV 横屏优先 -->
+<meta name="theme-color" content="#3f7d58">
+<title>常用应用商店导航</title>
+<style>
+  /* 亮色（护眼）：米黄豆沙绿系，降低眩光 */
+  :root{
+    --bg:#e9ede4; --card:#f5f7ef; --text:#2f3630; --sub:#7d857a;
+    --line:#d9ded0; --brand:#3f7d58; --tag:#eef1e8; --code:#f0f3ea;
+    --header1:#5b9e73; --header2:#7db894; --tabsbg:rgba(233,237,228,.92);
+    --tipbg:#fdf8e6; --tipline:#efe0a0; --tiptext:#7a5b00;
+    --cardshadow:rgba(0,0,0,.05);
+  }
+  /* 夜间：深灰绿，低对比护眼 */
+  html[data-theme="dark"]{
+    --bg:#1a1f1c; --card:#242b26; --text:#c8d0c8; --sub:#8b938b;
+    --line:#333b34; --brand:#6dc38c; --tag:#2c342e; --code:#2c342e;
+    --header1:#2e4a38; --header2:#264030; --tabsbg:rgba(26,31,28,.92);
+    --tipbg:#2e2a1e; --tipline:#4a4230; --tiptext:#d9c989;
+    --cardshadow:rgba(0,0,0,.3);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  /* 整体字号放大，方便视力不佳者阅读 */
+  html{font-size:18px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.7; padding:0 0 60px;
+    transition:background .4s,color .4s;
+    font-size:1.05rem;
+  }
+  header{
+    background:linear-gradient(135deg,var(--header1),var(--header2)); color:#fff;
+    padding:40px 20px 32px; text-align:center; position:relative;
+  }
+  header h1{font-size:1.6rem;font-weight:600;letter-spacing:.5px}
+  header p{opacity:.9;font-size:.95rem;margin-top:8px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  nav.tabs{
+    position:sticky;top:0;z-index:10;background:var(--tabsbg);
+    backdrop-filter:blur(8px);padding:14px 0 10px;margin-top:6px;
+    display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);
+    transition:background .4s;
+  }
+  nav.tabs a{
+    font-size:1rem;text-decoration:none;color:var(--sub);
+    padding:8px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+    transition:.2s;
+  }
+  nav.tabs a:hover{color:var(--brand);border-color:var(--brand)}
+
+  /* 主题切换按钮 */
+  .theme-btn{
+    position:absolute;top:14px;right:16px;z-index:20;
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer;
+    transition:.2s;user-select:none;
+  }
+  .theme-btn:hover{background:rgba(255,255,255,.3)}
+  .theme-btn .ico{font-size:14px}
+  /* 主题模式小菜单 */
+  .theme-menu{
+    position:absolute;top:48px;right:16px;z-index:20;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 4px 14px var(--cardshadow);overflow:hidden;display:none;min-width:120px;
+  }
+  .theme-menu.show{display:block}
+  .theme-menu div{
+    font-size:12.5px;color:var(--text);padding:9px 14px;cursor:pointer;display:flex;gap:6px;align-items:center;
+  }
+  .theme-menu div:hover{background:var(--tag)}
+  .theme-menu div.active{color:var(--brand);font-weight:600}
+  section{margin-top:28px}
+  section>h2{
+    font-size:1.35rem;font-weight:600;margin-bottom:4px;
+    display:flex;align-items:center;gap:8px;
+  }
+  section>.desc{font-size:1rem;color:var(--sub);margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;transition:.2s;
+  }
+  .card:hover{box-shadow:0 4px 14px var(--cardshadow);transform:translateY(-1px)}
+  .card h3{font-size:1.15rem;font-weight:600;margin-bottom:6px}
+  .card .note{font-size:1rem;color:var(--sub);margin-bottom:10px}
+  .links{display:flex;flex-direction:column;gap:8px}
+  .links a{
+    font-size:1rem;color:var(--brand);text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;word-break:break-all;
+  }
+  .links a:hover{text-decoration:underline}
+  .links a::before{content:"🔗";font-size:.9rem;opacity:.7}
+  .links a.gh::before{content:"🐙"}
+  .xjump{display:inline-flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .xjump a{
+    font-size:.82rem;color:var(--brand);text-decoration:none;
+    padding:2px 10px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg);display:inline-flex;align-items:center;gap:4px;
+  }
+  .xjump a:hover{background:var(--brand);color:#fff}
+  .xjump a::before{content:"↪"}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .tag{font-size:.85rem;color:#666;background:var(--tag);padding:3px 10px;border-radius:10px}
+  .tag.warn{color:#d83931;background:#ffeceb}
+  .tag.ok{color:#0f9b64;background:#e6f7f0}
+  .sub-title{font-size:1.1rem;font-weight:600;color:var(--text);margin:16px 0 8px;padding-left:8px;border-left:3px solid var(--brand)}
+  .tip{
+    background:var(--tipbg);border:1px solid var(--tipline);border-radius:10px;
+    padding:14px 16px;font-size:1rem;color:var(--tiptext);margin-top:12px;
+  }
+  footer{text-align:center;font-size:.95rem;color:var(--sub);margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+  .ver-badge{display:inline-block;margin-right:10px;padding:3px 12px;border-radius:999px;font-size:.85rem;font-weight:600;
+    background:rgba(63,125,88,.12);color:var(--brand);border:1px solid var(--line);vertical-align:middle}
+  html.dark .ver-badge{background:rgba(127,212,163,.12)}
+
+  /* ===== 数字时钟（日期/星期/时间/节气/节假日） ===== */
+  .clock{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    border-radius:14px;padding:12px 20px;margin:0 auto 4px;max-width:760px;
+  }
+  .clock .time{
+    font-size:2.1rem;font-weight:700;letter-spacing:1px;line-height:1;
+    font-variant-numeric:tabular-nums;font-family:"SF Mono",Consolas,ui-monospace,monospace;
+  }
+  .clock .date{font-size:1.05rem;opacity:.95}
+  .clock .week{font-size:1.05rem;font-weight:600;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:10px}
+  .clock .badge{
+    font-size:.95rem;font-weight:600;padding:4px 12px;border-radius:12px;
+    background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);
+  }
+  .clock .badge.jieqi{background:rgba(255,236,180,.25);border-color:rgba(255,236,180,.5)}
+  .clock .badge.holiday{background:rgba(180,255,200,.25);border-color:rgba(180,255,200,.5)}
+  .clock .badge.workday{background:rgba(255,200,200,.28);border-color:rgba(255,200,200,.5)}
+  .clock .badge:empty{display:none}
+  html[data-theme="dark"] .clock{
+    background:rgba(0,0,0,.2);border-color:var(--line);
+  }
+  html[data-theme="dark"] .clock .week{background:var(--tag)}
+  html[data-theme="dark"] .clock .badge{background:var(--tag);border-color:var(--line)}
+  html[data-theme="dark"] .clock .badge.jieqi{background:#3a3524;border-color:#5a5030;color:#e8d69a}
+  html[data-theme="dark"] .clock .badge.holiday{background:#22402e;border-color:#356b48;color:#9ee6b8}
+  html[data-theme="dark"] .clock .badge.workday{background:#402d2d;border-color:#6b3d3d;color:#f0a8a8}
+  .back{position:fixed;right:18px;bottom:18px;background:var(--brand);color:#fff;
+    width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;text-decoration:none;font-size:18px;box-shadow:0 3px 10px rgba(51,112,255,.4)}
+
+  /* ============ 响应式：手机 ============ */
+  @media (max-width:600px){
+    header{padding:28px 14px 22px}
+    header h1{font-size:20px}
+    .wrap{padding:0 12px}
+    .grid{grid-template-columns:1fr;gap:10px}
+    nav.tabs{gap:6px;padding:10px 0 8px}
+    nav.tabs a{font-size:12px;padding:5px 10px}
+    .card{padding:12px 13px}
+    .back{width:36px;height:36px;font-size:16px;right:12px;bottom:12px}
+  }
+  /* ============ 平板 / 竖屏小笔记本 ============ */
+  @media (min-width:601px) and (max-width:1024px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+    .wrap{max-width:900px}
+  }
+  /* ============ 桌面大屏 ============ */
+  @media (min-width:1440px){
+    .wrap{max-width:1320px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+    header h1{font-size:28px}
+  }
+
+  /* ============ TV / 机顶盒 / 投影 / 车机 ============
+     识别为“大屏 + 无精确悬停（遥控器/触摸）”或超宽横屏，
+     放大字号与间距、增强焦点描边，支持方向键/遥控器导航 */
+  @media (min-width:1025px) and (pointer:coarse),
+         (min-device-width:1200px) and (orientation:landscape) and (hover:none){
+    body{font-size:20px}
+    header{padding:48px 24px 40px}
+    header h1{font-size:38px}
+    header p{font-size:18px}
+    .wrap{max-width:1600px;padding:0 32px}
+    nav.tabs{gap:14px;padding:20px 0}
+    nav.tabs a{font-size:19px;padding:10px 22px;border-radius:24px}
+    section>h2{font-size:30px}
+    section>.desc{font-size:18px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:22px}
+    .card{padding:22px 24px;border-radius:16px}
+    .card h3{font-size:24px}
+    .card .note{font-size:18px}
+    .links a{font-size:18px;padding:6px 0}
+    .tag{font-size:15px;padding:4px 12px}
+    .tip{font-size:18px;padding:18px 20px}
+    .theme-btn{font-size:16px;padding:9px 16px;top:20px;right:24px}
+    .theme-menu div{font-size:17px;padding:12px 18px}
+    .back{width:56px;height:56px;font-size:26px;right:28px;bottom:28px}
+    /* 焦点可见：遥控器/方向键移动时的高亮描边 */
+    a:focus-visible,.card:focus-visible,nav.tabs a:focus-visible,.theme-btn:focus-visible{
+      outline:4px solid var(--brand);outline-offset:3px;border-radius:8px;
+      box-shadow:0 0 0 6px rgba(111,195,140,.3);
+    }
+    .card:focus-within{box-shadow:0 0 0 3px var(--brand),0 6px 18px var(--cardshadow)}
+  }
+
+  /* 通用焦点样式（键盘 Tab 导航，桌面/TV 都受益） */
+  a:focus-visible,.theme-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .card{scroll-margin:80px}
+
+  /* 横屏手机：压缩头部高度 */
+  @media (max-height:480px) and (orientation:landscape){
+    header{padding:18px 20px 14px}
+    header h1{font-size:19px}
+    header p{margin-top:4px}
+  }
+
+  /* 打印/投影导出：隐藏交互控件，铺开内容 */
+  @media print{
+    .theme-btn,.theme-menu,.back,nav.tabs{display:none!important}
+    .card{break-inside:avoid;border:1px solid #ccc}
+    body{background:#fff;color:#000}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="theme-btn" id="themeBtn"><span class="ico">☀️</span><span id="themeLabel">护眼</span></div>
+  <div class="theme-menu" id="themeMenu">
+    <div data-mode="light" class="active">☀️ 护眼日间</div>
+    <div data-mode="dark">🌙 夜间模式</div>
+  </div>
+  <h1>常用应用商店导航</h1>
+  <p>电脑 · 安卓 · TV — 一个页面找齐常用下载源</p>
+  <div class="clock" id="clock">
+    <span class="time" id="clkTime">--:--:--</span>
+    <span class="date" id="clkDate">----年--月--日</span>
+    <span class="week" id="clkWeek">星期-</span>
+    <span class="badge jieqi" id="clkJieqi"></span>
+    <span class="badge holiday" id="clkHoliday"></span>
+    <span class="badge workday" id="clkWorkday"></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs">
+    <a href="#pc">💻 电脑</a>
+    <a href="#android">📱 安卓</a>
+    <a href="#cn">🇨🇳 国产安卓</a>
+    <a href="#tv">📺 TV</a>
+    <a href="#push">📲 口令推送</a>
+  </nav>
+
+  <!-- 电脑 -->
+  <section id="pc">
+    <h2>💻 电脑应用商店</h2>
+    <p class="desc">Windows 端常用下载源与包管理工具</p>
+    <div class="grid">
+      <div class="card">
+        <h3>腾讯软件中心</h3>
+        <div class="note">腾讯官方软件中心</div>
+        <div class="links"><a href="https://pc.qq.com/" target="_blank">pc.qq.com</a></div>
+      </div>
+      <div class="card">
+        <h3>360软件宝库</h3>
+        <div class="note">360 官方应用商店</div>
+        <div class="links"><a href="https://baoku.360.cn/" target="_blank">baoku.360.cn</a></div>
+      </div>
+      <div class="card">
+        <h3>联想应用商店</h3>
+        <div class="links"><a href="https://lestore.lenovo.com/" target="_blank">lestore.lenovo.com</a></div>
+      </div>
+      <div class="card">
+        <h3>微软应用商店</h3>
+        <div class="links"><a href="https://apps.microsoft.com/home?hl=zh-CN&gl=CN" target="_blank">apps.microsoft.com</a></div>
+      </div>
+      <div class="card" id="komi-pc">
+        <h3>Komi Store</h3>
+        <div class="note">GitHub 第三方应用商店</div>
+        <div class="tags"><span class="tag ok">开源</span></div>
+        <div class="xjump"><a href="#komi-android">安卓版</a><a href="#komi-tv">TV版</a></div>
+        <div class="links">
+          <a href="https://komistore.app" target="_blank">官网 komistore.app</a>
+          <a class="gh" href="https://github.com/komi-store/komi-store" target="_blank">GitHub 项目</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>UniGetUI</h3>
+        <div class="note">WinGet 的图形界面工具</div>
+        <div class="tags"><span class="tag">GUI</span></div>
+        <div class="links">
+          <a href="https://devolutions.net/unigetui/" target="_blank">官网</a>
+          <a class="gh" href="https://github.com/Devolutions/UniGetUI" target="_blank">GitHub</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>微软 WinGet</h3>
+        <div class="note">命令行包管理器</div>
+        <div class="tags"><span class="tag">命令行</span></div>
+        <div class="links">
+          <a href="https://learn.microsoft.com/zh-cn/windows/package-manager/" target="_blank">使用文档</a>
+          <a href="https://learn.microsoft.com/zh-cn/windows/package-manager/winget" target="_blank">官方文档(中文)</a>
+          <a href="https://learn.microsoft.com/zh-cn/Windows/package-manager" target="_blank">文档总览</a>
+          <a class="gh" href="https://github.com/microsoft/winget-cli" target="_blank">GitHub winget-cli</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 安卓 -->
+  <section id="android">
+    <h2>📱 安卓应用商店</h2>
+    <p class="desc">谷歌商店及各类第三方平替</p>
+    <div class="sub-title">官方</div>
+    <div class="grid">
+      <div class="card">
+        <h3>Google Play 商店</h3>
+        <div class="note">需谷歌框架 GMS</div>
+        <div class="tags"><span class="tag warn">需 GMS</span></div>
+        <div class="links"><a href="https://play.google.com/store/" target="_blank">play.google.com</a></div>
+      </div>
+    </div>
+
+    <div class="sub-title">第三方（谷歌商店平替）</div>
+    <div class="grid">
+      <div class="card">
+        <h3>Appteka</h3>
+        <div class="note">GitHub 开源/破解版小众软件；部分破解不安全，社交类建议用官方</div>
+        <div class="tags"><span class="tag ok">开源</span><span class="tag warn">部分破解</span></div>
+        <div class="links">
+          <a href="https://apptekas.net.cn/" target="_blank">apptekas.net.cn</a>
+          <a href="https://appteka.store/" target="_blank">appteka.store</a>
+          <a class="gh" href="https://github.com/solkin/appteka-android" target="_blank">GitHub</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>BuffBfuff</h3>
+        <div class="note">官方合作第三方商店，主游戏；无需 VPN，有广告，不太支持开源</div>
+        <div class="tags"><span class="tag warn">带广告</span></div>
+        <div class="links"><a href="https://buffbuff.com/" target="_blank">buffbuff.com</a></div>
+      </div>
+      <div class="card" id="komi-android">
+        <h3>Komi Store</h3>
+        <div class="note">GitHub 应用商店，主打开源安全</div>
+        <div class="tags"><span class="tag ok">开源</span></div>
+        <div class="xjump"><a href="#komi-pc">电脑版</a><a href="#komi-tv">TV版</a></div>
+        <div class="links">
+          <a class="gh" href="https://github.com/komi-store/komi-store" target="_blank">GitHub 项目</a>
+          <a href="https://git.hiwiki.org/zh-CN/repo/komi-store/komi-store" target="_blank">第三方网页(多广告)</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Aurora Store（北极星）</h3>
+        <div class="note">类谷歌商店，可登谷歌账号(不建议)；需 VPN，Warp 测试无法下载；无开源软件</div>
+        <div class="tags"><span class="tag warn">需 VPN</span></div>
+        <div class="links"><a href="https://auroraoss.com/" target="_blank">auroraoss.com</a></div>
+      </div>
+      <div class="card">
+        <h3>APKUpdater</h3>
+        <div class="note">聚合更新器：从 APKMirror/Aptoide/F-Droid/APKPure/GitHub 等拉更新</div>
+        <div class="tags"><span class="tag">聚合</span></div>
+        <div class="links"><a class="gh" href="https://github.com/rumboalla/apkupdater" target="_blank">GitHub</a></div>
+      </div>
+      <div class="card" id="fdroid-android">
+        <h3>F-Droid</h3>
+        <div class="note">审查严格，安全可靠，开源软件多，有很多未上架软件</div>
+        <div class="tags"><span class="tag ok">开源</span><span class="tag ok">安全</span></div>
+        <div class="xjump"><a href="#neon-android">Neon Store</a></div>
+        <div class="links">
+          <a href="https://f-droid.org/en/" target="_blank">f-droid.org</a>
+          <a href="https://keepandroidopen.org/" target="_blank">keepandroidopen.org</a>
+          <a href="https://keepandroidopen.org/zh-CN/" target="_blank">中文页</a>
+        </div>
+      </div>
+      <div class="card" id="neon-android">
+        <h3>Neon Store</h3>
+        <div class="note">主打开源，支持 TV(更新未适配遥控)；F-Droid 第三方平台</div>
+        <div class="tags"><span class="tag ok">开源</span><span class="tag">支持TV</span></div>
+        <div class="xjump"><a href="#fdroid-android">基于 F-Droid</a><a href="#neon-tv">TV版</a></div>
+        <div class="links"><a class="gh" href="https://github.com/NeoApplications/Neo-Store" target="_blank">GitHub</a></div>
+      </div>
+      <div class="card">
+        <h3>APKPure</h3>
+        <div class="note">曾传客户端内置木马，据说现已可靠</div>
+        <div class="tags"><span class="tag warn">曾有争议</span></div>
+        <div class="links"><a href="https://apkpure.com/" target="_blank">apkpure.com</a></div>
+      </div>
+      <div class="card">
+        <h3>Liteapks</h3>
+        <div class="note">破解软件，VPN 不多</div>
+        <div class="tags"><span class="tag warn">破解</span></div>
+        <div class="links"><a href="https://liteapks.com/" target="_blank">liteapks.com</a></div>
+      </div>
+      <div class="card">
+        <h3>Aptoide</h3>
+        <div class="note">去中心化，不太安全</div>
+        <div class="tags"><span class="tag warn">不太安全</span></div>
+        <div class="links"><a href="https://en.aptoide.com/" target="_blank">en.aptoide.com</a></div>
+      </div>
+      <div class="card">
+        <h3>APKMirror</h3>
+        <div class="note">可下载很多历史版本；网页版，无 APP</div>
+        <div class="tags"><span class="tag">历史版本</span></div>
+        <div class="links"><a href="https://www.apkmirror.com/" target="_blank">apkmirror.com</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 国产安卓 -->
+  <section id="cn">
+    <h2>🇨🇳 国产安卓应用商店</h2>
+    <p class="desc">厂商自带最稳无捆绑；第三方跨品牌资源全但带推广</p>
+
+    <div class="sub-title">手机厂商自带（首选 · 无捆绑）</div>
+    <div class="grid">
+      <div class="card"><h3>华为应用市场</h3><div class="note">含鸿蒙，华为/鸿蒙首选</div><div class="links"><a href="https://appgallery5.huawei.com/" target="_blank">appgallery5.huawei.com</a></div></div>
+      <div class="card"><h3>小米应用商店</h3><div class="note">小米/Redmi/POCO 国行自带</div><div class="links"><a href="https://app.mi.com/" target="_blank">app.mi.com</a></div></div>
+      <div class="card"><h3>OPPO 软件商店</h3><div class="note">OPPO/一加/realme 国行</div><div class="links"><a href="https://store.oppomobile.com/" target="_blank">store.oppomobile.com</a></div></div>
+      <div class="card"><h3>vivo 应用商店</h3><div class="note">vivo/iQOO</div><div class="links"><a href="https://h5.appstore.vivo.com.cn/" target="_blank">h5.appstore.vivo.com.cn</a></div></div>
+      <div class="card"><h3>荣耀应用市场</h3><div class="note">荣耀手机自带，网页端在荣耀官网服务页</div><div class="links"><a href="https://www.honor.com/cn/tech/honor-app-market/" target="_blank">🌐 官网 honor.com</a></div></div>
+      <div class="card"><h3>联想乐商店</h3><div class="note">联想/摩托罗拉国行</div><div class="links"><a href="https://lestore.lenovo.com/" target="_blank">🌐 官网 lestore</a><a href="https://amp.mbgstore.lenovo.com.cn/redsea/com.lenovo.leos.appstore" target="_blank">商店页</a></div></div>
+      <div class="card"><h3>魅族应用商店</h3><div class="note">魅族手机自带</div><div class="links"><a href="https://app.meizu.com/" target="_blank">🌐 官网 app.meizu.com</a></div></div>
+      <div class="card"><h3>三星盖乐世商店</h3><div class="note">国行三星自带，主题/壁纸也走这里</div><div class="links"><a href="https://www.samsung.com.cn/" target="_blank">🌐 三星中国官网</a><a href="https://www.samsung.com/tw/apps/galaxy-store" target="_blank">Galaxy Store 介绍</a></div></div>
+    </div>
+    <div class="tip">⚠️ 自带商店"潜规则"：部分商店互相屏蔽（如小米商店在华为机上可能装不上或被阉割），跨品牌用第三方更方便。</div>
+
+    <div class="sub-title">第三方综合商店（跨品牌 · 带推广）</div>
+    <div class="grid">
+      <div class="card"><h3>腾讯应用宝 (MyApp)</h3><div class="note">第三方体量最大，有手机+电脑版(可跑安卓容器)，腾讯系更新快，推广位多</div><div class="tags"><span class="tag warn">推广多</span></div><div class="links"><a href="https://sj.qq.com/" target="_blank">sj.qq.com</a></div></div>
+      <div class="card"><h3>360手机助手</h3><div class="note">聚合 30+ 源，带电脑端管理，老牌，广告/推荐较多</div><div class="tags"><span class="tag warn">广告多</span></div><div class="links"><a href="http://sj.360.cn/" target="_blank">sj.360.cn</a></div></div>
+      <div class="card"><h3>百度手机助手</h3><div class="note">百度系分发，资源全，带清理/管理等附加功能</div><div class="links"><a href="https://shouji.baidu.com/" target="_blank">🌐 官网 shouji.baidu.com</a></div></div>
+      <div class="card"><h3>豌豆荚</h3><div class="note">阿里系，收录全，有小众应用和旧版本；电脑版 2020 已停更，手机版仍维护</div><div class="tags"><span class="tag warn">电脑版停更</span></div><div class="links"><a href="https://www.wandoujia.com/" target="_blank">wandoujia.com</a></div></div>
+      <div class="card"><h3>PP助手</h3><div class="note">阿里系老牌，现多作为分发渠道</div><div class="links"><a href="https://www.25pp.com" target="_blank">🌐 官网 25pp.com</a></div></div>
+      <div class="card"><h3>应用汇</h3><div class="note">独立第三方，小众应用/老版本较多</div><div class="links"><a href="https://www.appchina.com/" target="_blank">🌐 官网 appchina.com</a><a href="http://www.yingyonghui.com/" target="_blank">yingyonghui.com</a></div></div>
+    </div>
+
+    <div class="sub-title">玩机/极客向（小众 · 开源 · 移植）</div>
+    <div class="grid">
+      <div class="card"><h3>酷安 Coolapk</h3><div class="note">玩机社区+商店，小众精品、谷歌系移植、Xposed/模块最活跃，比传统商店干净</div><div class="tags"><span class="tag ok">较干净</span></div><div class="links"><a href="https://www.coolapk.com/" target="_blank">coolapk.com</a></div></div>
+    </div>
+  </section>
+
+  <!-- TV -->
+  <section id="tv">
+    <h2>📺 TV 版应用商店</h2>
+    <p class="desc">电视盒子 / 智慧屏专用</p>
+    <div class="sub-title">国内平台</div>
+    <div class="grid">
+      <div class="card"><h3>当贝市场</h3><div class="note">安卓电视盒子最常用</div><div class="links"><a href="https://www.dangbei.com/" target="_blank">dangbei.com</a><a href="https://www.dangbei.com/apps/" target="_blank">应用库</a></div></div>
+      <div class="card"><h3>沙发管家</h3><div class="note">老牌 TV 商店</div><div class="links"><a href="https://www.shafa.com/" target="_blank">shafa.com</a></div></div>
+      <div class="card"><h3>各家 TV 自带商店</h3><div class="note">华为智慧屏、小米电视等</div></div>
+    </div>
+
+    <div class="sub-title">适配遥控器的第三方平台</div>
+    <div class="grid">
+      <div class="card"><h3>openshelf</h3><div class="note">适配遥控器，大部分系统可用；仅开启 ADB 或不兼容系统可能不能用</div><div class="tags"><span class="tag ok">适配遥控</span></div><div class="links"><a class="gh" href="https://github.com/wingedpanther/openshelf" target="_blank">GitHub</a><a class="gh" href="https://github.com/wingedpanther/openshelf/releases" target="_blank">Releases</a></div></div>
+      <div class="card" id="neon-tv"><h3>Neon Store</h3><div class="note">支持 TV，更新操作未适配遥控(需鼠标)；主打开源，F-Droid 第三方平台</div><div class="tags"><span class="tag ok">开源</span><span class="tag warn">更新需鼠标</span></div><div class="xjump"><a href="#neon-android">安卓版</a></div><div class="links"><a class="gh" href="https://github.com/NeoApplications/Neo-Store" target="_blank">GitHub</a></div></div>
+      <div class="card" id="komi-tv"><h3>Komi Store</h3><div class="note">支持 TV，更新操作未适配遥控(需鼠标)；GitHub 应用商店</div><div class="tags"><span class="tag warn">更新需鼠标</span></div><div class="xjump"><a href="#komi-pc">电脑版</a><a href="#komi-android">安卓版</a></div><div class="links"><a class="gh" href="https://github.com/komi-store/komi-store" target="_blank">GitHub</a></div></div>
+    </div>
+  </section>
+
+  <!-- 口令推送 -->
+  <section id="push">
+    <h2>📲 口令推送</h2>
+    <p class="desc">TV 端口令/助手类工具</p>
+    <div class="grid">
+      <div class="card">
+        <h3>野草助手</h3>
+        <div class="note">2026 整改后官网，无官方库，部分资源长期有效。注意区分仿冒站</div>
+        <div class="tags"><span class="tag ok">官网</span></div>
+        <div class="links"><a href="http://www.yecao.me" target="_blank">官网 yecao.me</a></div>
+        <div class="tip" style="margin-top:8px">❌ 非官网：yecaotv.cn</div>
+      </div>
+      <div class="card">
+        <h3>TVBee</h3>
+        <div class="note">自带应用库，不支持第三方推送</div>
+        <div class="links">
+          <a href="https://tvbee.net/sender.html" target="_blank">官网 sender</a>
+          <a class="gh" href="https://github.com/aitvbee/tvbee-sender" target="_blank">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="ver-badge" title="最近一次联网核对的时间">🕒 信息更新于 2026-12</span>
+    信息来源：网络公开资料搜集整理（截至 2026-12）· 仅供参考，下载请以各官方源为准
+  </footer>
+</div>
+<a href="#" class="back" title="回到顶部">↑</a>
+
+<!-- 跨设备适配增强：卡片可聚焦 + 遥控器/方向键空间导航 -->
+<script>
+(function(){
+  // 让每张卡片可聚焦，便于 TV 遥控器 / 键盘 Tab 浏览
+  var cards=document.querySelectorAll('.card');
+  cards.forEach(function(c){ if(!c.hasAttribute('tabindex')) c.setAttribute('tabindex','0'); });
+
+  // 方向键空间导航：在卡片之间按上下左右移动焦点（TV/车机/键盘通用）
+  function focusable(){
+    return Array.prototype.filter.call(document.querySelectorAll('.card,nav.tabs a,.back,.theme-btn'),function(el){
+      var r=el.getBoundingClientRect();
+      return r.width>0&&r.height>0;
+    });
+  }
+  function nearest(cur,dir){
+    var r0=cur.getBoundingClientRect(), cx=r0.left+r0.width/2, cy=r0.top+r0.height/2, best=null, bd=Infinity;
+    focusable().forEach(function(el){
+      if(el===cur) return;
+      var r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+      var dx=x-cx, dy=y-cy;
+      var ok = dir==='up'? dy<-5 : dir==='down'? dy>5 : dir==='left'? dx<-5 : dx>5;
+      if(!ok) return;
+      // 主轴距离 + 副轴惩罚，优先同方向最近
+      var main = (dir==='up'||dir==='down')? Math.abs(dy):Math.abs(dx);
+      var cross= (dir==='up'||dir==='down')? Math.abs(dx):Math.abs(dy);
+      var d=main+cross*1.5;
+      if(d<bd){bd=d;best=el;}
+    });
+    return best;
+  }
+  document.addEventListener('keydown',function(e){
+    var d=null;
+    if(e.key==='ArrowUp')d='up'; else if(e.key==='ArrowDown')d='down';
+    else if(e.key==='ArrowLeft')d='left'; else if(e.key==='ArrowRight')d='right';
+    if(!d) return;
+    var act=document.activeElement;
+    if(act&&act!==document.body){ var n=nearest(act,d); if(n){e.preventDefault();n.focus();} }
+  });
+})();
+</script>
+
+<script>
+/* ===== 数字时钟：时间 / 日期 / 星期 / 节气 / 固定公历节日 =====
+   说明：法定节假日放假安排、调休、农历节日每年由官方另行发布，无法自动更新，已移除。
+   保留项均可自动/永久计算：时间、日期、星期、二十四节气（公式按年推算）、固定公历节日。 */
+(function(){
+  var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  /* 固定公历节日（日期固定，年年准确，无需维护） */
+  var FESTIVAL={
+    '1-1':'元旦','2-14':'情人节','3-8':'妇女节','3-12':'植树节',
+    '5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节',
+    '8-1':'建军节','9-10':'教师节','10-1':'国庆节','12-25':'圣诞节'
+  };
+  function pad(n){return n<10?'0'+n:''+n;}
+
+  /* ===== 二十四节气：以 2000 年基准日 + 每年漂移 0.2422 天 + 闰年回跳推算 =====
+     可随年份自动计算，永久有效、无需每年维护；个别年份误差约 ±1 天（仅供参考），
+     精确到时刻请以紫金山天文台/香港天文台为准。 */
+  var JC=[
+    /* 名称, 月, 2000年基准日 */
+    ['小寒',1,6],['大寒',1,21],['立春',2,4],['雨水',2,19],['惊蛰',3,5],['春分',3,20],
+    ['清明',4,4],['谷雨',4,20],['立夏',5,5],['小满',5,21],['芒种',6,5],['夏至',6,21],
+    ['小暑',7,7],['大暑',7,23],['立秋',8,7],['处暑',8,23],['白露',9,7],['秋分',9,23],
+    ['寒露',10,8],['霜降',10,23],['立冬',11,7],['小雪',11,22],['大雪',12,7],['冬至',12,22]
+  ];
+  /* 各节气微调（校准个别节气相对平均漂移的偏差，单位：天） */
+  var JC_ADJ={'清明':1,'小寒':-1,'大寒':-1,'雨水':-1};
+  function jieqiDay(name,mon,y){
+    var n=y-2000;
+    var d=JC.filter(function(x){return x[0]===name;})[0][2]+0.2422*n;
+    var leap=Math.floor(n/4);               /* 2000为闰年，其后每4年一闰使节气回跳 */
+    var day=Math.round(d)-leap;
+    day+=(JC_ADJ[name]||0);
+    return day;
+  }
+  function jieqiToday(y,mo,da){
+    for(var i=0;i<JC.length;i++){
+      if(JC[i][1]!==mo)continue;
+      if(jieqiDay(JC[i][0],mo,y)===da)return JC[i][0];
+    }
+    return '';
+  }
+  function tick(){
+    var now=new Date();
+    var h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+    var t=document.getElementById('clkTime');
+    var dd=document.getElementById('clkDate');
+    var wk=document.getElementById('clkWeek');
+    var bj=document.getElementById('clkJieqi');
+    var bh=document.getElementById('clkHoliday');
+    var bw=document.getElementById('clkWorkday');
+    if(t)t.textContent=pad(h)+':'+pad(m)+':'+pad(s);
+    var y=now.getFullYear(),mo=now.getMonth()+1,da=now.getDate();
+    if(dd)dd.textContent=y+'年'+mo+'月'+da+'日';
+    if(wk)wk.textContent=WEEK[now.getDay()];
+    var key=mo+'-'+da;
+    /* 节气（按年计算，永久有效） */
+    var jq=jieqiToday(y,mo,da);
+    if(bj)bj.textContent=jq?('🌿 '+jq):'';
+    /* 固定公历节日（日期固定，年年准确） */
+    if(bh)bh.textContent=FESTIVAL[key]?('🎊 '+FESTIVAL[key]):'';
+    /* 调休上班已移除（无法自动更新） */
+    if(bw)bw.textContent='';
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+
+<script>
+(function(){
+  var KEY='theme-mode';
+  var btn=document.getElementById('themeBtn');
+  var menu=document.getElementById('themeMenu');
+  var label=document.getElementById('themeLabel');
+  var items=menu.querySelectorAll('div[data-mode]');
+
+  function setTheme(t){
+    if(t==='dark') document.documentElement.setAttribute('data-theme','dark');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  function reflect(mode){
+    label.textContent = mode==='dark'?'夜间':'护眼';
+    items.forEach(function(it){it.classList.toggle('active',it.getAttribute('data-mode')===mode);});
+  }
+
+  function getMode(){try{return localStorage.getItem(KEY)||'light';}catch(e){return 'light';}}
+
+  function setMode(mode){
+    try{localStorage.setItem(KEY,mode);}catch(e){}
+    reflect(mode);
+    setTheme(mode);
+  }
+
+  // 初始化：默认护眼日间，读取用户手动偏好
+  setMode(getMode());
+
+  btn.addEventListener('click',function(e){e.stopPropagation();menu.classList.toggle('show');});
+  items.forEach(function(it){
+    it.addEventListener('click',function(){
+      setMode(it.getAttribute('data-mode'));
+      menu.classList.remove('show');
+    });
+  });
+  document.addEventListener('click',function(){menu.classList.remove('show');});
+})();
+</script>
+</body>
+</html>
