@@ -568,9 +568,131 @@
                 animation: none !important;
             }
         }
+
+        /* ========== 夜间模式（深色主题）========== */
+        :root {
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-main: #222222;
+            --text-title: #222222;
+            --text-sub: #333333;
+            --text-muted: #888888;
+            --link-bg: #f0f4f9;
+            --link-text: #555555;
+            --link-hover-bg: #409eff;
+            --link-hover-text: #ffffff;
+            --border: #eeeeee;
+            --player-bg: #ffffff;
+            --ctrl-bg: #f0f4f9;
+            --progress-bg: #e0e0e0;
+            --shadow: 0 2px 10px rgba(0,0,0,0.05);
+            --player-shadow: 0 4px 18px rgba(0,0,0,0.15);
+        }
+
+        html[data-theme="dark"] {
+            --bg: #0f1115;
+            --card-bg: #1a1d24;
+            --text-main: #e6e6e6;
+            --text-title: #f0f0f0;
+            --text-sub: #d0d3d8;
+            --text-muted: #8b909a;
+            --link-bg: #262a33;
+            --link-text: #c7ccd4;
+            --link-hover-bg: #409eff;
+            --link-hover-text: #ffffff;
+            --border: #333842;
+            --player-bg: #1a1d24;
+            --ctrl-bg: #262a33;
+            --progress-bg: #3a3f4a;
+            --shadow: 0 2px 10px rgba(0,0,0,0.4);
+            --player-shadow: 0 4px 18px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        h1 { color: var(--text-title); }
+        .nav-group {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+        }
+        .nav-group h2 {
+            color: var(--text-sub);
+        }
+        .link-list a,
+        .link-list button.copy-btn {
+            background-color: var(--link-bg);
+            color: var(--link-text);
+        }
+        .link-list a:hover,
+        .link-list button.copy-btn:hover {
+            background-color: var(--link-hover-bg);
+            color: var(--link-hover-text);
+        }
+        footer { color: var(--text-muted); }
+
+        /* 播放器深色适配 */
+        .music-float {
+            background: var(--player-bg);
+            box-shadow: var(--player-shadow);
+        }
+        .ctrl-btn {
+            background: var(--ctrl-bg);
+            color: var(--link-text);
+        }
+        .time-row { color: var(--text-muted); }
+        .loop-text { color: var(--text-muted); }
+        .song-list { border-color: var(--border); }
+        .song-item { color: var(--link-text); }
+        .song-item:hover { background: var(--link-bg); }
+        #progress-bar { background: var(--progress-bg); }
+        html[data-theme="dark"] .song-item.active {
+            background: #409eff;
+            color: #fff;
+        }
+
+        /* 夜间模式切换按钮 */
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 10001;
+            cursor: pointer;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-sub);
+            box-shadow: var(--shadow);
+            border-radius: 22px;
+            padding: 8px 14px;
+            font-size: 15px;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover {
+            background: #409eff;
+            color: #fff;
+        }
+        html[data-theme="dark"] .theme-toggle {
+            border: 1px solid var(--border);
+        }
+        @media (min-width: 1920px) {
+            .theme-toggle { font-size: 18px; padding: 10px 18px; min-height: 48px; top: 24px; right: 24px; }
+        }
+        @media (max-width: 480px) {
+            .theme-toggle { font-size: 13px; padding: 6px 10px; min-height: 36px; top: 10px; right: 10px; }
+        }
     </style>
 </head>
 <body>
+    <!-- 夜间模式切换按钮 -->
+    <button id="themeToggle" class="theme-toggle" tabindex="0" aria-label="切换夜间模式" title="切换夜间模式">
+        <span class="theme-icon">🌙</span><span class="theme-text">夜间</span>
+    </button>
     <div class="container">
         <h1>常用影音工具导航</h1>
         <!--搜索&git -->
@@ -594,6 +716,7 @@
                 <a href="https://kstore.cc/" target="_blank" tabindex="0">凯速</a>
                 <a href="https://fastlink.cokey.xyz/home" target="_blank" tabindex="0">酷云</a>
                 <a href="https://mpimg.cn" target="_blank" tabindex="0">惜染外链网盘</a>
+                <a href="https://www.jianguoyun.com/" target="_blank" tabindex="0">坚果云盘</a>
             </div>
         </div>
         <!-- 常用网盘 -->
@@ -602,6 +725,8 @@
             <div class="link-list">
                 <a href="https://www.feijipan.com/" target="_blank" tabindex="0">小飞机盘</a>
                 <a href="https://www.lanzoui.com/" target="_blank" tabindex="0">蓝奏云</a>
+                <a href="https://www.guangyapan.com/" target="_blank" tabindex="0">光鸭云盘</a>
+                <a href="https://yun.139.com/" target="_blank" tabindex="0">移动云盘</a>
             </div>
         </div>
         <!-- 软件自制接口 多线路-->
@@ -752,7 +877,7 @@
                 <a href="https://github.com/chinasoul/BT" target="_blank" tabindex="0">B站TV版 BT 安卓4.4~5.1 universal-api19-22.apk</a>
             </div>
         </div>
-        <!-- 软件管理工具 -->
+        <!-- 软件管理工具  -->
         <div class="nav-group">
             <h2>软件管理工具</h2>
             <div class="link-list">
@@ -760,9 +885,18 @@
                 <a href="https://github.com/githubXiaowangzi/NP-Manager  " target="_blank" tabindex="0">MT 最新版本</a>
                 <a href="https://github.com/githubXiaowangzi/NP-Manager " target="_blank" tabindex="0">NP  软件修改签名定制</a>
                 <a href="https://github.com/AbdurazaaqMohammed/AntiSplit-M " target="_blank" tabindex="0">AntiSplit-M apks 格式转化</a>
-                <a href="https://pd.qq.com/s/c2c47cpwq  " target="_blank" tabindex="0">应用管家QQ频道</a>
-                <a href="https://pd.qq.com/s/5o1prz3fe  " target="_blank" tabindex="0">应用管家下载</a>
-                <a href="https://share.feijipan.com/s/l0xzxcDY" target="_blank" tabindex="0">小飞机网盘</a>
+                <a href="https://www.52pojie.cn/thread-2139359-1-1.html  " target="_blank" tabindex="0">应用管家发布网页</a>
+                <a href="https://share.feijipan.com/s/ZHVcIJIu  " target="_blank" tabindex="0">应用管家下载</a>
+
+            </div>
+        </div>
+        <!-- 常用软件网盘下载  -->
+        <div class="nav-group">
+            <h2>常用软件网盘下载</h2>
+            <div class="link-list">
+                <a href="https://share.feijipan.com/s/AnEEQTwX" target="_blank" tabindex="0">小飞机云盘（免登录下载）分享码2612</a>
+                <a href="https://www.guangyapan.com/s/1983514265484460119_anC4JfKtd3Ne69T1" target="_blank" tabindex="0">光鸭云盘（需要登录 app下载 提取码：2612）</a>
+                <a href="https://526900.xyz/ " target="_blank" tabindex="0">裤佬网盘</a>
 
             </div>
         </div>
@@ -789,12 +923,15 @@
         <div class="nav-group">
             <h2>ZB项目</h2>
             <div class="link-list">
-                <a href="https://github.com/wangjiayun110-art/iptv-web" target="_blank" tabindex="0">FreeTV项目</a>
-                <a href="https://nav.freetv.us.ci/" target="_blank" tabindex="0">FreeTV导航</a>
+                <a href="https://github.com/wangjiayun110-art/iptv-web" target="_blank" tabindex="0">FreeTV项目 有软件</a>
+                <a href="https://nav.freetv.us.ci/" target="_blank" tabindex="0">FreeTV导航 有软件</a>
                 <a href="https://github.com/kakaxi-1/IPTV " target="_blank" tabindex="0">kakaxi 部分失效</a>
-                <a href="https://github.com/vbskycn/iptv" target="_blank" tabindex="0">zbds项目软件内置有效，单独的源已失效</a>
-                <a href="https://live.zbds.top/" target="_blank" tabindex="0">zbds网站</a>
-                <a href="https://github.com/ioptu/migu_video" target="_blank" tabindex="0">migu github上传</a>
+                <a href="https://github.com/vbskycn/iptv" target="_blank" tabindex="0">zbds 有软件 单独的源已失效</a>
+                <a href="https://live.zbds.top/  " target="_blank" tabindex="0">zbds网站</a>
+                <a href="https://izbds.com/aztv/" target="_blank" tabindex="0">zbds app下载</a>
+                <a href="https://github.com/ioptu/migu_video" target="_blank" tabindex="0">咪咕源  github上传</a>
+                <a href="https://github.com/jia070310/lemonTV" target="_blank" tabindex="0">柠檬TV</a>
+                <a href="https://github.com/jia070310/lemonIPTV-windows" target="_blank" tabindex="0">柠檬TV PC版</a>
             </div>
         </div>
         <!-- 常用资料网站 -->
@@ -934,6 +1071,63 @@
     <div class="copy-toast" id="copyToast">✅ 已复制到剪贴板</div>
 
     <script>
+        // ========== 夜间模式（深色主题）切换 ==========
+        (function () {
+            const STORAGE_KEY = 'theme-preference';
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggle');
+            const iconEl = btn.querySelector('.theme-icon');
+            const textEl = btn.querySelector('.theme-text');
+
+            // 读取用户手动选择（若有）；否则跟随系统深色偏好
+            function getInitialTheme() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved === 'dark' || saved === 'light') return saved;
+                } catch (e) {}
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                    ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme) {
+                if (theme === 'dark') {
+                    html.setAttribute('data-theme', 'dark');
+                    iconEl.textContent = '☀️';
+                    textEl.textContent = '日间';
+                    btn.setAttribute('aria-label', '切换到日间模式');
+                } else {
+                    html.removeAttribute('data-theme');
+                    iconEl.textContent = '🌙';
+                    textEl.textContent = '夜间';
+                    btn.setAttribute('aria-label', '切换到夜间模式');
+                }
+            }
+
+            let current = getInitialTheme();
+            applyTheme(current);
+
+            btn.addEventListener('click', function () {
+                current = (current === 'dark') ? 'light' : 'dark';
+                applyTheme(current);
+                try { localStorage.setItem(STORAGE_KEY, current); } catch (e) {}
+            });
+
+            // 用户未手动选择时，实时跟随系统深色偏好变化
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const onChange = function (e) {
+                    let saved = null;
+                    try { saved = localStorage.getItem(STORAGE_KEY); } catch (err) {}
+                    if (saved !== 'dark' && saved !== 'light') {
+                        current = e.matches ? 'dark' : 'light';
+                        applyTheme(current);
+                    }
+                };
+                if (mq.addEventListener) mq.addEventListener('change', onChange);
+                else if (mq.addListener) mq.addListener(onChange);
+            }
+        })();
+
         // ========== 点击复制功能（事件委托 + 多层兼容）==========
         const copyToast = document.getElementById("copyToast");
         let toastTimer = null;
